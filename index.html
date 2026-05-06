@@ -536,9 +536,71 @@
             color: #1d1d1f;
         }
 
+        /* Trace table for loop visualization */
+        .trace-wrap {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+            max-width: 1050px;
+            width: 100%;
+            margin-top: 8px;
+            align-items: start;
+        }
+        .trace-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(0,0,0,0.06);
+            font-size: clamp(13px, 1.5vw, 15px);
+            background: #fff;
+        }
+        .trace-table th {
+            background: rgba(0,0,0,0.025);
+            padding: 12px 16px;
+            text-align: left;
+            font-size: clamp(10px, 1vw, 12px);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: #86868b;
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+        }
+        .trace-table td {
+            padding: 10px 16px;
+            border-bottom: 1px solid rgba(0,0,0,0.04);
+            font-family: 'SF Mono', 'Menlo', monospace;
+            color: #1d1d1f;
+        }
+        .trace-table tbody tr:last-child td { border-bottom: none; }
+        .trace-row {
+            opacity: 0;
+            transform: translateX(-12px);
+        }
+        .slide.active .trace-row {
+            animation: traceRowIn 0.4s ease-out forwards;
+        }
+        .slide.active .trace-row.r1 { animation-delay: 0.5s; }
+        .slide.active .trace-row.r2 { animation-delay: 0.95s; }
+        .slide.active .trace-row.r3 { animation-delay: 1.4s; }
+        .slide.active .trace-row.r4 { animation-delay: 1.85s; }
+        .slide.active .trace-row.r5 { animation-delay: 2.3s; }
+        .slide.active .trace-row.r6 { animation-delay: 2.75s; }
+        @keyframes traceRowIn {
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .cond-true { color: #34c759; font-weight: 600; }
+        .cond-false { color: #ff3b30; font-weight: 600; }
+        .trace-row.exit td {
+            background: rgba(255,59,48,0.04);
+            color: #ff3b30;
+            font-weight: 600;
+        }
+
         @media (max-width: 768px) {
             .comparison-grid, .topic-grid, .code-output,
-            .cards-container, .options-grid {
+            .cards-container, .options-grid, .trace-wrap {
                 grid-template-columns: 1fr; gap: 20px;
             }
             .list-vis { flex-wrap: wrap; }
@@ -639,6 +701,39 @@
             </div>
         </div>
 
+        <!-- 5b: while трассировка -->
+        <div class="slide">
+            <div class="slide-content">
+                <p class="eyebrow">Шаг за шагом</p>
+                <h2>Как работает while</h2>
+                <p class="subtitle">Каждая итерация: проверка условия → выполнение блока → возврат</p>
+                <div class="trace-wrap">
+                    <div class="code-block" style="margin-top: 0;"><span class="cn">i</span> = <span class="cm">1</span>
+
+<span class="ck">while</span> <span class="cn">i</span> &lt;= <span class="cm">5</span>:
+    <span class="cf">print</span>(<span class="cn">i</span>)
+    <span class="cn">i</span> = <span class="cn">i</span> + <span class="cm">1</span></div>
+                    <table class="trace-table">
+                        <thead>
+                            <tr>
+                                <th>i</th>
+                                <th>i ≤ 5</th>
+                                <th>print</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="trace-row r1"><td>1</td><td><span class="cond-true">True</span></td><td>1</td></tr>
+                            <tr class="trace-row r2"><td>2</td><td><span class="cond-true">True</span></td><td>2</td></tr>
+                            <tr class="trace-row r3"><td>3</td><td><span class="cond-true">True</span></td><td>3</td></tr>
+                            <tr class="trace-row r4"><td>4</td><td><span class="cond-true">True</span></td><td>4</td></tr>
+                            <tr class="trace-row r5"><td>5</td><td><span class="cond-true">True</span></td><td>5</td></tr>
+                            <tr class="trace-row r6 exit"><td>6</td><td><span class="cond-false">False</span></td><td>выход</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
         <!-- 6: while пример с накоплением -->
         <div class="slide">
             <div class="slide-content">
@@ -716,6 +811,38 @@
                 </div>
                 <p class="body-text" style="margin-top: 24px; font-size: clamp(13px, 1.5vw, 16px); color: #86868b;">
                     Переменная <span style="font-family: 'SF Mono', monospace; color: #007aff;">i</span> принимает значения из последовательности по очереди.
+                </p>
+            </div>
+        </div>
+
+        <!-- 9b: for трассировка -->
+        <div class="slide">
+            <div class="slide-content">
+                <p class="eyebrow">Шаг за шагом</p>
+                <h2>Как работает for</h2>
+                <p class="subtitle">range() выдаёт значения, цикл выполняет тело для каждого</p>
+                <div class="trace-wrap">
+                    <div class="code-block" style="margin-top: 0;"><span class="ck">for</span> <span class="cn">i</span> <span class="ck">in</span> <span class="cf">range</span>(<span class="cm">1</span>, <span class="cm">6</span>):
+    <span class="cf">print</span>(<span class="cn">i</span> * <span class="cn">i</span>)</div>
+                    <table class="trace-table">
+                        <thead>
+                            <tr>
+                                <th>Итерация</th>
+                                <th>i</th>
+                                <th>i × i</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="trace-row r1"><td>1</td><td>1</td><td>1</td></tr>
+                            <tr class="trace-row r2"><td>2</td><td>2</td><td>4</td></tr>
+                            <tr class="trace-row r3"><td>3</td><td>3</td><td>9</td></tr>
+                            <tr class="trace-row r4"><td>4</td><td>4</td><td>16</td></tr>
+                            <tr class="trace-row r5"><td>5</td><td>5</td><td>25</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="body-text" style="margin-top: 24px; font-size: clamp(13px, 1.5vw, 16px); color: #86868b;">
+                    Цикл прекращается автоматически, когда последовательность исчерпана.
                 </p>
             </div>
         </div>
@@ -1192,7 +1319,7 @@ n</span></div>
         <a href="index-en.html">EN</a>
     </div>
     <div class="slide-indicator">
-        <span id="current-slide">1</span> / <span id="total-slides">29</span>
+        <span id="current-slide">1</span> / <span id="total-slides">31</span>
     </div>
     <div class="nav-hint">→ или Space - далее<br/>← - назад</div>
 
